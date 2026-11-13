@@ -5,7 +5,7 @@ Tags: backup, restore, migration, clone, duplicate
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,8 +77,12 @@ Settings and scheduled events are removed. Your backup files are intentionally k
 2. Backups list with download, restore and delete.
 3. Resumable import of a backup of any size.
 4. Scheduled automatic backups.
+5. Live progress while a backup is created.
 
 == Changelog ==
+
+= 1.0.2 =
+* Fixed the "Leave a review" link on the About page.
 
 = 1.0.1 =
 * Updated the plugin homepage link to https://khalidbinahsan.com/pack-vault/.
@@ -93,6 +97,9 @@ Settings and scheduled events are removed. Your backup files are intentionally k
 * Modern React dashboard.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fixes the review link on the About page.
 
 = 1.0.1 =
 Updates the plugin homepage link.
