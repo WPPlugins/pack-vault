@@ -11,6 +11,7 @@ const FREQUENCIES = [
 	{ id: 'twicedaily', label: __( 'Twice daily', 'pack-vault' ) },
 	{ id: 'daily', label: __( 'Daily', 'pack-vault' ) },
 	{ id: 'weekly', label: __( 'Weekly', 'pack-vault' ) },
+	{ id: 'monthly', label: __( 'Monthly', 'pack-vault' ) },
 ];
 
 const Schedule = () => {
@@ -77,6 +78,8 @@ const Schedule = () => {
 							/>
 							<span className="sa-field__help">
 								{ __( 'Site timezone:', 'pack-vault' ) } { status.system.timezone }
+								{ 'monthly' === draft.schedule_frequency &&
+									` · ${ __( 'Runs on the 1st of each month.', 'pack-vault' ) }` }
 							</span>
 						</label>
 						<label className="sa-field">

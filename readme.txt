@@ -3,9 +3,9 @@ Contributors: khalidbin
 Donate link: https://khalidbinahsan.com
 Tags: backup, restore, migration, clone, duplicate
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ Packvault is designed and developed by [Khalid Bin Ahsan](https://khalidbinahsan
 * **Resumable downloads.** Backups are streamed with HTTP Range support, so download managers can resume.
 * **Painless migration.** Restoring on a different domain or server path automatically rewrites URLs and paths — including inside serialized PHP data and JSON — without ever unserializing objects.
 * **Safe restores.** The database is imported into temporary tables and swapped in at the very end, so your site keeps running during the restore.
-* **Scheduled backups.** Hourly, twice daily, daily or weekly automatic backups that run in the background, with retention and email notifications.
+* **Scheduled backups.** Hourly, twice daily, daily, weekly or monthly automatic backups that run in the background, with retention and email notifications.
 * **Secure by default.** Backups live in a folder that blocks direct web access; downloads require an administrator login.
 * **Modern dashboard.** A fast, clean React interface.
 
@@ -80,6 +80,10 @@ Settings and scheduled events are removed. Your backup files are intentionally k
 5. Live progress while a backup is created.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: monthly scheduled backups, run on the 1st of each month at your chosen start time.
+* Tested with WordPress 7.2.
 
 = 1.0.2 =
 * Fixed the "Leave a review" link on the About page.

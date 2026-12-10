@@ -51,6 +51,13 @@ final class Scheduler {
 			return;
 		}
 
+		if ( 'monthly' === $settings['schedule_frequency'] ) {
+			// WP-Cron has no calendar-month interval, so monthly runs are single
+			// events; each run schedules the next one.
+			wp_schedule_single_event( self::next_monthly( $settings['schedule_time'] ), self::HOOK );
+			return;
+		}
+
 		$tz = wp_timezone();
 		try {
 			$next = new \DateTime( 'today ' . $settings['schedule_time'], $tz );
@@ -62,6 +69,25 @@ final class Scheduler {
 			$next->modify( 'hourly' === $settings['schedule_frequency'] ? '+1 hour' : '+1 day' );
 		}
 		wp_schedule_event( $next->getTimestamp(), $settings['schedule_frequency'], self::HOOK );
+	}
+
+	/**
+	 * Next 1st of the month at the given time (site timezone), after now.
+	 *
+	 * @param string $time HH:MM.
+	 * @return int Timestamp.
+	 */
+	private static function next_monthly( $time ) {
+		$tz = wp_timezone();
+		try {
+			$next = new \DateTime( 'first day of this month ' . $time, $tz );
+		} catch ( \Exception $e ) {
+			$next = new \DateTime( 'first day of this month 02:00', $tz );
+		}
+		if ( $next <= new \DateTime( 'now', $tz ) ) {
+			$next->modify( 'first day of next month' );
+		}
+		return $next->getTimestamp();
 	}
 
 	/**
@@ -85,6 +111,11 @@ final class Scheduler {
 	 * Cron callback: start a background backup.
 	 */
 	public static function run() {
+		$settings = Settings::all();
+		if ( ! empty( $settings['schedule_enabled'] ) && 'monthly' === $settings['schedule_frequency'] && ! wp_next_scheduled( self::HOOK ) ) {
+			wp_schedule_single_event( self::next_monthly( $settings['schedule_time'] ), self::HOOK );
+		}
+
 		if ( Job::active() ) {
 			return; // Something is already running; try again next time.
 		}
