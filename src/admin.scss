@@ -360,6 +360,21 @@
 	}
 }
 
+.sa-error-details {
+	margin-bottom: 16px;
+
+	summary {
+		cursor: pointer;
+	}
+
+	pre {
+		max-height: 200px;
+		overflow: auto;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+}
+
 .sa-skeleton {
 	height: 260px;
 	border-radius: var(--sa-radius);

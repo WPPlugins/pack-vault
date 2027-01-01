@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
-import { api } from './api';
+import { api, loadStatus } from './api';
 import { AppContext } from './context';
 import Header from './components/Header';
 import JobModal from './components/JobModal';
@@ -49,7 +49,7 @@ const App = () => {
 
 	const refresh = useCallback( async () => {
 		try {
-			const data = await api( '/status' );
+			const data = await loadStatus();
 			setStatus( data );
 			setLoadError( null );
 			if ( data.active_job ) {
@@ -57,7 +57,10 @@ const App = () => {
 			}
 			return data;
 		} catch ( e ) {
-			setLoadError( e.message || __( 'Could not load Packvault.', 'pack-vault' ) );
+			setLoadError( {
+				message: e.message || __( 'Could not load Packvault.', 'pack-vault' ),
+				details: e.details || '',
+			} );
 			return null;
 		}
 	}, [] );
@@ -121,7 +124,13 @@ const App = () => {
 					{ loadError && ! status && (
 						<div className="sa-card sa-error-card">
 							<strong>{ __( 'Packvault could not load.', 'pack-vault' ) }</strong>
-							<p>{ loadError }</p>
+							<p>{ loadError.message }</p>
+							{ loadError.details && (
+								<details className="sa-error-details">
+									<summary>{ __( 'Server response (send this to support)', 'pack-vault' ) }</summary>
+									<pre>{ loadError.details }</pre>
+								</details>
+							) }
 							<button className="sa-btn" onClick={ refresh }>
 								{ __( 'Try again', 'pack-vault' ) }
 							</button>

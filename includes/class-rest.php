@@ -27,6 +27,18 @@ final class Rest {
 	}
 
 	/**
+	 * REST base URL that works without rewrite rules (index.php?rest_route=…).
+	 *
+	 * The dashboard falls back to it when /wp-json/ does not reach WordPress.
+	 *
+	 * @return string
+	 */
+	public static function plain_url() {
+		$url = add_query_arg( 'rest_route', '/' . self::NS, home_url( '/index.php' ) );
+		return set_url_scheme( $url, wp_parse_url( rest_url(), PHP_URL_SCHEME ) );
+	}
+
+	/**
 	 * Register routes.
 	 */
 	public static function routes() {

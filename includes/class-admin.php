@@ -105,6 +105,7 @@ final class Admin {
 			'window.packvaultData = ' . wp_json_encode(
 				array(
 					'restUrl'   => esc_url_raw( rest_url( Rest::NS ) ),
+					'plainRestUrl' => esc_url_raw( Rest::plain_url() ),
 					'nonce'     => wp_create_nonce( 'wp_rest' ),
 					'version'   => PACKVAULT_VERSION,
 					'siteName'  => get_bloginfo( 'name' ),

@@ -5,7 +5,7 @@ Tags: backup, restore, migration, clone, duplicate
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ Settings and scheduled events are removed. Your backup files are intentionally k
 5. Live progress while a backup is created.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fixed: interrupted backup downloads now resume where they stopped instead of starting again.
+* Fixed: the dashboard now loads on sites where the /wp-json/ address is not working (for example, broken permalinks).
+* Improved: clearer error details when the WordPress REST API is blocked.
 
 = 1.1.0 =
 * New: monthly scheduled backups, run on the 1st of each month at your chosen start time.

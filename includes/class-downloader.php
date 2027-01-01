@@ -64,6 +64,14 @@ final class Downloader {
 		}
 
 		Util::prepare_environment();
+		// A download can take hours: don't hold another plugin's session lock.
+		if ( PHP_SESSION_ACTIVE === session_status() ) {
+			session_write_close();
+		}
+		// Compression would change the byte count and break resuming.
+		if ( ini_get( 'zlib.output_compression' ) ) {
+			@ini_set( 'zlib.output_compression', 'Off' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.IniSet.Risky
+		}
 		while ( ob_get_level() ) {
 			ob_end_clean();
 		}
@@ -72,7 +80,17 @@ final class Downloader {
 		$start = 0;
 		$end   = $size - 1;
 
-		if ( isset( $_SERVER['HTTP_RANGE'] ) && preg_match( '/bytes=(\d*)-(\d*)/', sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) ), $m ) ) {
+		// Browsers only resume when they can verify the file has not changed,
+		// which needs an ETag or Last-Modified header.
+		$mtime    = (int) filemtime( $path );
+		$etag     = '"' . md5( $name . '|' . $size . '|' . $mtime ) . '"';
+		$modified = gmdate( 'D, d M Y H:i:s', $mtime ) . ' GMT';
+
+		// If-Range: when the file differs from the partial copy, send all of it.
+		$if_range = isset( $_SERVER['HTTP_IF_RANGE'] ) ? trim( sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_RANGE'] ) ) ) : '';
+		$resume   = '' === $if_range || $if_range === $etag || $if_range === $modified;
+
+		if ( $resume && isset( $_SERVER['HTTP_RANGE'] ) && preg_match( '/bytes=(\d*)-(\d*)/', sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) ), $m ) ) {
 			if ( '' === $m[1] && '' !== $m[2] ) {
 				$start = max( 0, $size - (int) $m[2] );
 			} else {
@@ -92,7 +110,10 @@ final class Downloader {
 			status_header( 200 );
 		}
 
-		nocache_headers();
+		nocache_headers(); // Removes Last-Modified, so the validators go after it.
+		header( 'Cache-Control: private, no-store, no-transform' );
+		header( 'ETag: ' . $etag );
+		header( 'Last-Modified: ' . $modified );
 		header( 'Content-Type: application/octet-stream' );
 		header( 'Content-Disposition: attachment; filename="' . $name . '"' );
 		header( 'Content-Transfer-Encoding: binary' );
